@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnóstico de Enfermedades del Cacao</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f7f1ea;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(90deg, #4a2c17, #7c4a24);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 17px;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tarjeta {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .tarjeta h2 {
+            margin-bottom: 15px;
+        }
+
+        .info {
+            line-height: 1.6;
+        }
+
+        .zona-config {
+            border: 2px dashed #d6b38f;
+            border-radius: 10px;
+            background-color: #fdf8f3;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .fila {
+            margin-bottom: 18px;
+            font-size: 17px;
+        }
+
+        .nota {
+            font-size: 15px;
+            color: #64748b;
+        }
+
+        select {
+            font-size: 16px;
+            padding: 4px;
+        }
+
+        button, .boton-archivo {
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-rojo {
+            background-color: #b91c1c;
+        }
+
+        .btn-cafe {
+            background-color: #7c4a24;
+            width: 190px;
+        }
+
+        .boton-archivo {
+            background-color: #1d4ed8;
+        }
+
+        .btn-verde {
+            background-color: #15803d;
+        }
+
+        button:hover, .boton-archivo:hover {
+            opacity: 0.85;
+        }
+
+        #archivo, #camaraCelular {
+            display: none;
+        }
+
+        .videos {
+            display: flex;
+            gap: 20px;
+        }
+
+        .caja-video {
+            flex: 1;
+            border: 1px solid #dbe3ec;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            background-color: #f8fafc;
+        }
+
+        .caja-video h3 {
+            margin-bottom: 15px;
+        }
+
+        video, #imagenAnalizada {
+            width: 100%;
+            height: 320px;
+            background-color: black;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        .esperando {
+            width: 100%;
+            height: 320px;
+            background-color: #e2e8f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .resultado {
+            min-height: 320px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 20px;
+            background-color: #e2e8f0;
+            color: #475569;
+        }
+
+        .resultado-sana { background-color: #dcfce7; color: #166534; }
+        .resultado-enferma { background-color: #fee2e2; color: #991b1b; }
+
+        .titulo-resultado {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .confianza {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        .barra-texto {
+            text-align: left;
+            font-size: 15px;
+            margin-bottom: 5px;
+            color: #334155;
+        }
+
+        .barra {
+            width: 100%;
+            height: 16px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .relleno {
+            height: 100%;
+            background-color: #7c4a24;
+        }
+
+        .recomendacion {
+            margin-top: 8px;
+            font-size: 15px;
+            color: #334155;
+        }
+
+        /* Celular: foto y diagnostico uno debajo del otro */
+        @media (max-width: 700px) {
+            header h1 {
+                font-size: 24px;
+            }
+
+            .contenedor {
+                margin: 15px auto;
+                padding: 0 12px;
+            }
+
+            .tarjeta {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .videos {
+                flex-direction: column;
+            }
+
+            video, #imagenAnalizada, .esperando {
+                height: 260px;
+            }
+
+            .boton-archivo {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Diagnóstico de Enfermedades de la Mazorca de Cacao</h1>
+        <p>Modelo YOLOv8 de clasificación con Python y Flask - Huánuco</p>
+    </header>
+
+    <div class="contenedor">
+
+        <!-- Que hace el sistema -->
+        <div class="tarjeta info">
+            <h2>¿Qué hace este sistema?</h2>
+            <p>
+                Analiza la foto de una mazorca de cacao y la clasifica como <b>sana</b>, con
+                <b>pudrición negra</b> o con daño de <b>barrenador de la mazorca</b>, para que el
+                productor detecte la enfermedad a tiempo y aplique el manejo adecuado.
+            </p>
+        </div>
+
+        <!-- 1. Configuracion -->
+        <div class="tarjeta">
+            <h2>1. Elegir foto o cámara</h2>
+            <div class="zona-config">
+                <div class="fila">
+                    <label class="boton-archivo btn-verde" for="camaraCelular">Tomar foto</label>
+                    <input type="file" id="camaraCelular" accept="image/*" capture="environment">
+                </div>
+                <div class="fila">
+                    <label class="boton-archivo" for="archivo">Subir foto</label>
+                    <input type="file" id="archivo" accept="image/*">
+                </div>
+
+                <!-- La webcam en vivo solo funciona en la computadora (localhost) -->
+                <div id="zonaWebcam">
+                    <div class="fila">
+                        Selecciona una cámara disponible
+                        <select id="listaCamaras"></select>
+                        <button class="btn-rojo" id="btnActualizar">Actualizar Cámaras</button>
+                    </div>
+                    <button class="btn-cafe" id="btnIniciar">Iniciar Webcam</button>
+                    <button class="btn-cafe" id="btnDetener">Detener Webcam</button>
+                </div>
+                <p class="nota" id="notaCelular" hidden>
+                    En el celular usa "Tomar foto" para analizar la mazorca con la cámara.
+                </p>
+            </div>
+        </div>
+
+        <!-- 2. Analisis -->
+        <div class="tarjeta">
+            <h2>2. Análisis</h2>
+            <div class="videos">
+                <div class="caja-video">
+                    <h3>Mazorca</h3>
+                    <video id="video" autoplay muted playsinline hidden></video>
+                    <img id="imagenAnalizada" hidden>
+                    <div class="esperando" id="esperandoImagen">Toma o sube una foto</div>
+                </div>
+                <div class="caja-video">
+                    <h3>Diagnóstico</h3>
+                    <div class="resultado" id="resultado">
+                        <div class="titulo-resultado" id="tituloResultado">Esperando análisis...</div>
+                        <div class="confianza" id="confianza"></div>
+                        <div id="barras"></div>
+                        <p class="recomendacion" id="recomendacion"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const listaCamaras = document.getElementById("listaCamaras");
+        const archivo = document.getElementById("archivo");
+        const camaraCelular = document.getElementById("camaraCelular");
+
+        const btnActualizar = document.getElementById("btnActualizar");
+        const btnIniciar = document.getElementById("btnIniciar");
+        const btnDetener = document.getElementById("btnDetener");
+
+        const zonaWebcam = document.getElementById("zonaWebcam");
+        const notaCelular = document.getElementById("notaCelular");
+
+        const video = document.getElementById("video");
+        const imagenAnalizada = document.getElementById("imagenAnalizada");
+        const esperandoImagen = document.getElementById("esperandoImagen");
+
+        const resultado = document.getElementById("resultado");
+        const tituloResultado = document.getElementById("tituloResultado");
+        const confianza = document.getElementById("confianza");
+        const barras = document.getElementById("barras");
+        const recomendacion = document.getElementById("recomendacion");
+
+        let stream = null;
+        let ejecutando = false;
+
+        const canvas = document.createElement("canvas");
+        const contexto = canvas.getContext("2d");
+
+        // Recomendacion para cada clase
+        const recomendaciones = {
+            "healthy": "La mazorca se ve sana. Continuar con el manejo normal del cultivo.",
+            "black_pod_rot": "Retirar y enterrar las mazorcas enfermas, mejorar el drenaje y la poda para bajar la humedad.",
+            "pod_borer": "Cosechar a tiempo, eliminar mazorcas dañadas y consultar al técnico sobre control del insecto."
+        };
+
+
+        //Listar Webcams
+        async function cargarCamaras() {
+            const selecionAnterior = listaCamaras.value;
+            try{
+                const dispositivos = await navigator.mediaDevices.enumerateDevices();
+                const camaras = dispositivos.filter(d => d.kind === "videoinput");
+                listaCamaras.replaceChildren();
+                camaras.forEach((camara, indice) => {
+                    const opcion = document.createElement("option");
+                    opcion.value = camara.deviceId;
+                    opcion.textContent = camara.label || 'Webcam' + (indice + 1).toString();
+                    listaCamaras.appendChild(opcion);
+                });
+                if (camaras.length === 0){
+                    const opcion = document.createElement("option");
+                    opcion.value = "";
+                    opcion.textContent = "No se encontraron cámaras";
+                    listaCamaras.appendChild(opcion);
+                }
+                if (selecionAnterior){
+                    listaCamaras.value = selecionAnterior;
+                }
+            } catch (error){
+                console.log("Error al listar cámaras: ", error);
+            }
+        }
+
+
+        //Mandar la imagen a Flask
+        async function analizar(imagen){
+            const respuesta = await fetch("/analizar", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({imagen: imagen})
+            });
+            const datos = await respuesta.json();
+            mostrarResultado(datos);
+        }
+
+
+        //Pintar el resultado en pantalla
+        function mostrarResultado(datos){
+            tituloResultado.textContent = datos.nombre;
+            confianza.textContent = "Confianza: " + datos.confianza + "%";
+            recomendacion.textContent = recomendaciones[datos.clase] || "";
+
+            if (datos.clase === "healthy"){
+                resultado.className = "resultado resultado-sana";
+            } else {
+                resultado.className = "resultado resultado-enferma";
+            }
+
+            // Una barra por cada clase
+            barras.replaceChildren();
+            for (const nombre in datos.porcentajes){
+                const texto = document.createElement("div");
+                texto.className = "barra-texto";
+                texto.textContent = nombre + ": " + datos.porcentajes[nombre] + "%";
+
+                const barra = document.createElement("div");
+                barra.className = "barra";
+                const relleno = document.createElement("div");
+                relleno.className = "relleno";
+                relleno.style.width = datos.porcentajes[nombre] + "%";
+                barra.appendChild(relleno);
+
+                barras.appendChild(texto);
+                barras.appendChild(barra);
+            }
+        }
+
+
+        //Tomar o subir una foto (sirve para los dos botones)
+        function cargarFoto(input){
+            if (input.files.length === 0){
+                return;
+            }
+            detenerCamara();
+
+            const lector = new FileReader();
+            lector.onload = async () => {
+                imagenAnalizada.src = lector.result;
+                imagenAnalizada.hidden = false;
+                esperandoImagen.hidden = true;
+                tituloResultado.textContent = "Analizando...";
+                confianza.textContent = "";
+                barras.replaceChildren();
+                recomendacion.textContent = "";
+                try{
+                    await analizar(lector.result);
+                } catch (error){
+                    tituloResultado.textContent = "Error al analizar";
+                    console.log(error);
+                }
+            };
+            lector.readAsDataURL(input.files[0]);
+            input.value = "";
+        }
+
+        archivo.addEventListener("change", () => cargarFoto(archivo));
+        camaraCelular.addEventListener("change", () => cargarFoto(camaraCelular));
+
+
+        //Iniciar Webcam
+        async function iniciarCamara(){
+            detenerCamara();
+            const camaraSeleccionada = listaCamaras.value;
+            try{
+                const restricciones = {
+                    video: {
+                        width: {ideal: 640},
+                        height: {ideal: 480}
+                    },
+                    audio: false
+                };
+                if (camaraSeleccionada){
+                    restricciones.video.deviceId = {
+                        exact: camaraSeleccionada
+                    };
+                };
+                stream = await navigator.mediaDevices.getUserMedia(restricciones);
+
+                video.srcObject = stream;
+
+                await video.play();
+
+                ejecutando = true;
+
+                imagenAnalizada.hidden = true;
+                video.hidden = false;
+                esperandoImagen.hidden = true;
+
+                cargarCamaras();
+
+                enviarFrame();
+
+            } catch (error){
+                if(stream){
+                    stream.getTracks().forEach(
+                        track => track.stop()
+                    );
+                    stream = null;
+                }
+                alert("No se pudo iniciar la cámara");
+                console.log(error);
+            }
+        }
+
+
+        //Detener Webcam
+        function detenerCamara(){
+            ejecutando = false;
+            if(stream){
+                stream.getTracks().forEach(
+                    track => track.stop()
+                );
+                stream = null;
+            }
+            video.srcObject = null;
+            video.hidden = true;
+            if (imagenAnalizada.hidden){
+                esperandoImagen.hidden = false;
+            }
+        }
+
+
+        //Enviar frames de la webcam a Flask (en vivo)
+        async function enviarFrame(){
+            if(!ejecutando){
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            contexto.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const imagen = canvas.toDataURL("image/jpeg", 0.7);
+
+            try{
+                await analizar(imagen);
+            } catch (error){
+                console.log("Error en el análisis: ", error);
+            } finally {
+                setTimeout(enviarFrame, 300);
+            }
+        }
+
+
+        // Si la pagina se abre desde el celular (por IP, sin HTTPS) el navegador
+        // no deja usar la webcam en vivo, asi que se oculta y se usa "Tomar foto"
+        if (window.isSecureContext && navigator.mediaDevices){
+            btnActualizar.addEventListener("click", cargarCamaras);
+            btnIniciar.addEventListener("click", iniciarCamara);
+            btnDetener.addEventListener("click", detenerCamara);
+            cargarCamaras();
+        } else {
+            zonaWebcam.hidden = true;
+            notaCelular.hidden = false;
+        }
+    </script>
+</body>
+</html>
