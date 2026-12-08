@@ -3,8 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Diagnóstico de Enfermedades del Cacao</title>
+    <meta name="theme-color" content="#2A1626">
+    <title>Diagnóstico de mazorca de cacao</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* ---------- Colores tomados de una mazorca abierta ---------- */
+        :root {
+            --grano: #2A1626;        /* interior violeta del grano */
+            --grano-claro: #3D2438;
+            --mazorca: #E8B23A;      /* cascara madura */
+            --fondo: #F3F1F4;
+            --papel: #FFFFFF;
+            --tinta: #1F1A1E;
+            --tinta-suave: #5E5560;
+            --linea: #E2DDE3;
+            --sana: #2E7D4F;
+            --pudricion: #9F2B2B;
+            --barrenador: #C46A12;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -16,405 +35,756 @@
         }
 
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            background-color: #f7f1ea;
-            color: #1e293b;
-        }
-
-        header {
-            background: linear-gradient(90deg, #4a2c17, #7c4a24);
-            color: white;
-            text-align: center;
-            padding: 30px 20px;
-        }
-
-        header h1 {
-            font-size: 32px;
-            margin-bottom: 10px;
-        }
-
-        header p {
+            font-family: "Familjen Grotesk", system-ui, sans-serif;
             font-size: 17px;
+            line-height: 1.5;
+            background-color: var(--fondo);
+            color: var(--tinta);
         }
 
-        .contenedor {
-            max-width: 1100px;
-            margin: 30px auto;
+        button, label, select {
+            font-family: inherit;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--mazorca);
+            outline-offset: 3px;
+        }
+
+        /* ---------- Parte superior (violeta) ---------- */
+        .portada {
+            background-color: var(--grano);
+            color: #F4EEF3;
+            padding: 22px 20px 120px;
+        }
+
+        .barra-superior {
+            max-width: 1040px;
+            margin: 0 auto 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .barra-superior svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .presentacion {
+            max-width: 1040px;
+            margin: 0 auto;
+        }
+
+        .presentacion h1 {
+            font-size: clamp(34px, 6vw, 60px);
+            line-height: 1.05;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            max-width: 15ch;
+        }
+
+        .presentacion p {
+            margin-top: 16px;
+            max-width: 52ch;
+            color: #CDBFCB;
+            font-size: 18px;
+        }
+
+        /* ---------- Zona principal ---------- */
+        .principal {
+            max-width: 1080px;
+            margin: -84px auto 0;
             padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 24px;
+            align-items: start;
         }
 
-        .tarjeta {
-            background-color: white;
+        /* Visor de la camara */
+        .visor-zona {
+            background-color: var(--grano-claro);
+            border-radius: 22px;
+            padding: 16px;
+        }
+
+        .visor {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            border-radius: 14px;
+            overflow: hidden;
+            background-color: #180C16;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .visor video,
+        .visor img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .visor-vacio {
+            text-align: center;
+            color: #B9A8B6;
+            padding: 20px;
+        }
+
+        .visor-vacio svg {
+            width: 54px;
+            height: 54px;
+            margin-bottom: 10px;
+            opacity: 0.8;
+        }
+
+        /* Esquinas del encuadre: muestran el area que analiza el modelo */
+        .encuadre {
+            position: absolute;
+            inset: 0;
+            margin: auto;
+            height: 92%;
+            aspect-ratio: 1 / 1;
+            pointer-events: none;
+        }
+
+        .esquina {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 3px solid var(--mazorca);
+        }
+
+        .esquina.a { top: 0; left: 0; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
+        .esquina.b { top: 0; right: 0; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
+        .esquina.c { bottom: 0; left: 0; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
+        .esquina.d { bottom: 0; right: 0; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
+
+        .en-vivo {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: rgba(24, 12, 22, 0.75);
+            color: white;
+            font-size: 14px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .en-vivo::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #FF5A5A;
+        }
+
+        /* Botones */
+        .acciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .boton {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 52px;
+            padding: 0 18px;
             border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 30px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .tarjeta h2 {
-            margin-bottom: 15px;
-        }
-
-        .info {
-            line-height: 1.6;
-        }
-
-        .zona-config {
-            border: 2px dashed #d6b38f;
-            border-radius: 10px;
-            background-color: #fdf8f3;
-            padding: 25px;
+            border: none;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
             text-align: center;
         }
 
-        .fila {
-            margin-bottom: 18px;
-            font-size: 17px;
+        .boton svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
         }
 
-        .nota {
-            font-size: 15px;
-            color: #64748b;
+        .boton-principal {
+            grid-column: 1 / -1;
+            background-color: var(--mazorca);
+            color: var(--grano);
+            min-height: 58px;
+            font-size: 18px;
         }
 
-        select {
-            font-size: 16px;
-            padding: 4px;
+        .boton-principal:hover {
+            background-color: #F1C150;
         }
 
-        button, .boton-archivo {
-            font-size: 16px;
-            font-weight: bold;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 25px;
-            cursor: pointer;
-            display: inline-block;
+        .boton-secundario {
+            background-color: transparent;
+            color: #F4EEF3;
+            border: 1.5px solid #6B4D66;
         }
 
-        .btn-rojo {
-            background-color: #b91c1c;
+        .boton-secundario:hover {
+            background-color: #4A2E45;
         }
 
-        .btn-cafe {
-            background-color: #7c4a24;
-            width: 190px;
-        }
-
-        .boton-archivo {
-            background-color: #1d4ed8;
-        }
-
-        .btn-verde {
-            background-color: #15803d;
-        }
-
-        button:hover, .boton-archivo:hover {
-            opacity: 0.85;
+        .boton-secundario[aria-pressed="true"] {
+            background-color: #F4EEF3;
+            color: var(--grano);
+            border-color: #F4EEF3;
         }
 
         #archivo, #camaraCelular {
             display: none;
         }
 
-        .videos {
-            display: flex;
-            gap: 20px;
-        }
-
-        .caja-video {
-            flex: 1;
-            border: 1px solid #dbe3ec;
-            border-radius: 10px;
-            padding: 15px;
-            text-align: center;
-            background-color: #f8fafc;
-        }
-
-        .caja-video h3 {
-            margin-bottom: 15px;
-        }
-
-        video, #imagenAnalizada {
-            width: 100%;
-            height: 320px;
-            background-color: black;
-            border-radius: 8px;
-            object-fit: contain;
-        }
-
-        .esperando {
-            width: 100%;
-            height: 320px;
-            background-color: #e2e8f0;
-            border-radius: 8px;
+        .opciones-camara {
+            margin-top: 12px;
             display: flex;
             align-items: center;
-            justify-content: center;
-            color: #64748b;
+            gap: 8px;
+            color: #CDBFCB;
+            font-size: 15px;
+        }
+
+        .opciones-camara select {
+            flex: 1;
+            min-width: 0;
+            font-size: 15px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #6B4D66;
+            background-color: var(--grano);
+            color: #F4EEF3;
+        }
+
+        .estado-modelo {
+            margin-top: 14px;
+            font-size: 14px;
+            color: #B9A8B6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .estado-modelo::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #B9A8B6;
+        }
+
+        .estado-modelo.listo::before { background-color: #5FCB8A; }
+        .estado-modelo.error::before { background-color: #FF5A5A; }
+
+        /* ---------- Ficha del diagnostico ---------- */
+        .ficha {
+            background-color: var(--papel);
+            border-radius: 22px;
+            padding: 28px;
+            border: 1px solid var(--linea);
+            min-height: 100%;
+        }
+
+        .ficha-titulo {
+            font-size: 15px;
+            color: var(--tinta-suave);
+            font-weight: 500;
+        }
+
+        .diagnostico {
+            margin-top: 6px;
+            font-size: clamp(30px, 4vw, 40px);
+            line-height: 1.1;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .diagnostico.sana { color: var(--sana); }
+        .diagnostico.pudricion { color: var(--pudricion); }
+        .diagnostico.barrenador { color: var(--barrenador); }
+
+        .confianza {
+            margin-top: 18px;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .confianza strong {
+            font-size: 56px;
+            line-height: 1;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.03em;
+        }
+
+        .confianza span {
+            color: var(--tinta-suave);
             font-size: 16px;
         }
 
-        .resultado {
-            min-height: 320px;
-            border-radius: 8px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            padding: 20px;
-            background-color: #e2e8f0;
-            color: #475569;
-        }
-
-        .resultado-sana { background-color: #dcfce7; color: #166534; }
-        .resultado-enferma { background-color: #fee2e2; color: #991b1b; }
-
-        .titulo-resultado {
-            font-size: 26px;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .confianza {
-            font-size: 18px;
-            margin-bottom: 18px;
-        }
-
-        .barra-texto {
-            text-align: left;
+        .aviso {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background-color: #FFF4DA;
+            color: #6B4A00;
             font-size: 15px;
-            margin-bottom: 5px;
-            color: #334155;
         }
 
-        .barra {
-            width: 100%;
-            height: 16px;
-            background-color: #ffffff;
-            border-radius: 8px;
-            margin-bottom: 10px;
+        /* Barra unica con la distribucion de las 3 clases */
+        .distribucion {
+            margin-top: 22px;
+            height: 14px;
+            border-radius: 7px;
             overflow: hidden;
+            display: flex;
+            background-color: var(--linea);
         }
 
-        .relleno {
+        .distribucion span {
             height: 100%;
-            background-color: #7c4a24;
+            transition: width 0.35s ease;
         }
 
-        .recomendacion {
-            margin-top: 8px;
+        .leyenda {
+            list-style: none;
+            margin-top: 14px;
+        }
+
+        .leyenda li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--linea);
+            font-size: 16px;
+        }
+
+        .leyenda li:last-child {
+            border-bottom: none;
+        }
+
+        .punto {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .leyenda .porcentaje {
+            margin-left: auto;
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        .que-hacer {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid var(--linea);
+        }
+
+        .que-hacer h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .que-hacer p {
+            color: var(--tinta-suave);
+            font-size: 16px;
+        }
+
+        .ficha-vacia {
+            color: var(--tinta-suave);
+        }
+
+        .ficha-vacia p {
+            margin-top: 10px;
+            max-width: 38ch;
+        }
+
+        /* ---------- Que detecta ---------- */
+        .detecta {
+            max-width: 1080px;
+            margin: 64px auto 0;
+            padding: 0 20px;
+        }
+
+        .detecta h2 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .clases {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+        }
+
+        .clase {
+            border-top: 4px solid;
+            padding-top: 14px;
+        }
+
+        .clase.sana { border-color: var(--sana); }
+        .clase.pudricion { border-color: var(--pudricion); }
+        .clase.barrenador { border-color: var(--barrenador); }
+
+        .clase h3 {
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .clase p {
+            margin-top: 6px;
+            color: var(--tinta-suave);
+            font-size: 16px;
+            max-width: 34ch;
+        }
+
+        .nota {
+            margin-top: 28px;
+            color: var(--tinta-suave);
             font-size: 15px;
-            color: #334155;
+            max-width: 70ch;
         }
 
-        /* Celular: foto y diagnostico uno debajo del otro */
-        @media (max-width: 700px) {
-            header h1 {
-                font-size: 24px;
+        footer {
+            max-width: 1080px;
+            margin: 56px auto 0;
+            padding: 22px 20px 40px;
+            border-top: 1px solid var(--linea);
+            color: var(--tinta-suave);
+            font-size: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        footer a {
+            color: inherit;
+        }
+
+        /* ---------- Celular ---------- */
+        @media (max-width: 820px) {
+            .portada {
+                padding-bottom: 28px;
             }
 
-            .contenedor {
-                margin: 15px auto;
-                padding: 0 12px;
+            .barra-superior {
+                margin-bottom: 26px;
             }
 
-            .tarjeta {
-                padding: 15px;
-                margin-bottom: 15px;
+            .principal {
+                grid-template-columns: 1fr;
+                margin-top: 0;
+                padding: 0;
+                gap: 0;
             }
 
-            .videos {
-                flex-direction: column;
+            .visor-zona {
+                border-radius: 0;
+                padding: 0 20px 24px;
+                background-color: var(--grano);
             }
 
-            video, #imagenAnalizada, .esperando {
-                height: 260px;
+            .ficha {
+                border-radius: 22px 22px 0 0;
+                border: none;
+                margin-top: -12px;
+                position: relative;
+                padding: 26px 20px;
             }
 
-            .boton-archivo {
-                width: 100%;
+            .clases {
+                grid-template-columns: 1fr;
+                gap: 22px;
+            }
+
+            .detecta {
+                margin-top: 40px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .distribucion span {
+                transition: none;
             }
         }
     </style>
 </head>
 <body>
 
-    <header>
-        <h1>Diagnóstico de Enfermedades de la Mazorca de Cacao</h1>
-        <p>Modelo YOLOv8 de clasificación con Python y Flask - Huánuco</p>
-    </header>
-
-    <div class="contenedor">
-
-        <!-- Que hace el sistema -->
-        <div class="tarjeta info">
-            <h2>¿Qué hace este sistema?</h2>
+    <header class="portada">
+        <div class="barra-superior">
+            <!-- Icono de mazorca -->
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <ellipse cx="16" cy="16" rx="8" ry="13" transform="rotate(30 16 16)" fill="#E8B23A"/>
+                <path d="M10.5 6.5c3 5 4.5 12 3 21M16 4.5c2 6 2 15-1 22.5M21.5 6.5c0 6-1.5 13-6 20" stroke="#2A1626" stroke-width="1.4" stroke-linecap="round" transform="rotate(30 16 16)" opacity="0.45"/>
+            </svg>
+            Diagnóstico de mazorca de cacao
+        </div>
+        <div class="presentacion">
+            <h1>Toma una foto a la mazorca y conoce su estado</h1>
             <p>
-                Analiza la foto de una mazorca de cacao y la clasifica como <b>sana</b>, con
-                <b>pudrición negra</b> o con daño de <b>barrenador de la mazorca</b>, para que el
-                productor detecte la enfermedad a tiempo y aplique el manejo adecuado.
+                Un modelo de inteligencia artificial revisa la foto y te dice si la mazorca
+                está sana o tiene pudrición negra o barrenador, para actuar a tiempo.
             </p>
         </div>
+    </header>
 
-        <!-- 1. Configuracion -->
-        <div class="tarjeta">
-            <h2>1. Elegir foto o cámara</h2>
-            <div class="zona-config">
-                <div class="fila">
-                    <label class="boton-archivo btn-verde" for="camaraCelular">Tomar foto</label>
-                    <input type="file" id="camaraCelular" accept="image/*" capture="environment">
+    <main class="principal">
+
+        <!-- Visor y botones -->
+        <section class="visor-zona" aria-label="Foto de la mazorca">
+            <div class="visor">
+                <video id="video" autoplay muted playsinline hidden></video>
+                <img id="imagenAnalizada" alt="Foto de la mazorca analizada" hidden>
+                <div class="visor-vacio" id="esperandoImagen">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                        <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+                        <circle cx="12" cy="13" r="3.8"/>
+                    </svg>
+                    <div>Centra la mazorca dentro del recuadro</div>
                 </div>
-                <div class="fila">
-                    <label class="boton-archivo" for="archivo">Subir foto</label>
-                    <input type="file" id="archivo" accept="image/*">
+                <div class="encuadre" aria-hidden="true">
+                    <span class="esquina a"></span><span class="esquina b"></span>
+                    <span class="esquina c"></span><span class="esquina d"></span>
+                </div>
+                <div class="en-vivo" id="enVivo" hidden>En vivo</div>
+            </div>
+
+            <div class="acciones">
+                <label class="boton boton-principal" for="camaraCelular">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>
+                        <circle cx="12" cy="13" r="3.8"/>
+                    </svg>
+                    Tomar foto
+                </label>
+                <input type="file" id="camaraCelular" accept="image/*" capture="environment">
+
+                <label class="boton boton-secundario" id="btnSubir" for="archivo">Subir foto</label>
+                <input type="file" id="archivo" accept="image/*">
+
+                <button class="boton boton-secundario" id="btnCamara" aria-pressed="false">Cámara en vivo</button>
+            </div>
+
+            <div class="opciones-camara" id="opcionesCamara" hidden>
+                <label for="listaCamaras">Cámara</label>
+                <select id="listaCamaras"></select>
+            </div>
+
+            <p class="estado-modelo listo" id="estadoModelo">Modelo listo</p>
+        </section>
+
+        <!-- Resultado -->
+        <section class="ficha" aria-live="polite" aria-label="Diagnóstico">
+            <div class="ficha-vacia" id="fichaVacia">
+                <p class="ficha-titulo">Diagnóstico</p>
+                <p>Toma o sube una foto de una mazorca. El resultado aparecerá aquí en unos segundos.</p>
+            </div>
+
+            <div id="fichaResultado" hidden>
+                <p class="ficha-titulo">Diagnóstico</p>
+                <p class="diagnostico" id="diagnostico"></p>
+
+                <div class="confianza">
+                    <strong id="confianza"></strong>
+                    <span>de confianza</span>
                 </div>
 
-                <!-- La webcam en vivo solo funciona en la computadora (localhost) -->
-                <div id="zonaWebcam">
-                    <div class="fila">
-                        Selecciona una cámara disponible
-                        <select id="listaCamaras"></select>
-                        <button class="btn-rojo" id="btnActualizar">Actualizar Cámaras</button>
-                    </div>
-                    <button class="btn-cafe" id="btnIniciar">Iniciar Webcam</button>
-                    <button class="btn-cafe" id="btnDetener">Detener Webcam</button>
-                </div>
-                <p class="nota" id="notaCelular" hidden>
-                    En el celular usa "Tomar foto" para analizar la mazorca con la cámara.
+                <p class="aviso" id="aviso" hidden>
+                    El modelo no está seguro. Toma otra foto más cerca, con buena luz y con la mazorca centrada.
                 </p>
-            </div>
-        </div>
 
-        <!-- 2. Analisis -->
-        <div class="tarjeta">
-            <h2>2. Análisis</h2>
-            <div class="videos">
-                <div class="caja-video">
-                    <h3>Mazorca</h3>
-                    <video id="video" autoplay muted playsinline hidden></video>
-                    <img id="imagenAnalizada" hidden>
-                    <div class="esperando" id="esperandoImagen">Toma o sube una foto</div>
-                </div>
-                <div class="caja-video">
-                    <h3>Diagnóstico</h3>
-                    <div class="resultado" id="resultado">
-                        <div class="titulo-resultado" id="tituloResultado">Esperando análisis...</div>
-                        <div class="confianza" id="confianza"></div>
-                        <div id="barras"></div>
-                        <p class="recomendacion" id="recomendacion"></p>
-                    </div>
+                <div class="distribucion" id="distribucion" aria-hidden="true"></div>
+                <ul class="leyenda" id="leyenda"></ul>
+
+                <div class="que-hacer">
+                    <h3>Qué hacer</h3>
+                    <p id="recomendacion"></p>
                 </div>
             </div>
-        </div>
+        </section>
 
-    </div>
+    </main>
+
+    <!-- Que detecta el modelo -->
+    <section class="detecta">
+        <h2>Qué reconoce el modelo</h2>
+        <div class="clases">
+            <div class="clase sana">
+                <h3>Sana</h3>
+                <p>Cáscara de color parejo, sin manchas oscuras ni perforaciones.</p>
+            </div>
+            <div class="clase pudricion">
+                <h3>Pudrición negra</h3>
+                <p>Mancha marrón que crece rápido y se vuelve negra. La causa el hongo Phytophthora y se propaga con la humedad.</p>
+            </div>
+            <div class="clase barrenador">
+                <h3>Barrenador de la mazorca</h3>
+                <p>Daño de un insecto cuyas larvas perforan la mazorca: deja pequeños orificios y zonas que maduran de forma desigual.</p>
+            </div>
+        </div>
+        <p class="nota">
+            La foto se analiza en la computadora donde corre el sistema, dentro de la red local.
+            Este sistema ayuda a detectar a tiempo, pero no reemplaza la revisión de un técnico agrícola.
+        </p>
+    </section>
+
+    <footer>
+        <span>Curso de Inteligencia Artificial, Universidad de Huánuco</span>
+        <span>Modelo YOLOv8 de clasificación entrenado con 50 épocas. <a href="https://github.com/Eduard0xyz/cacao-diagnostico">Ver el código</a></span>
+    </footer>
 
     <script>
-        const listaCamaras = document.getElementById("listaCamaras");
         const archivo = document.getElementById("archivo");
         const camaraCelular = document.getElementById("camaraCelular");
-
-        const btnActualizar = document.getElementById("btnActualizar");
-        const btnIniciar = document.getElementById("btnIniciar");
-        const btnDetener = document.getElementById("btnDetener");
-
-        const zonaWebcam = document.getElementById("zonaWebcam");
-        const notaCelular = document.getElementById("notaCelular");
+        const btnCamara = document.getElementById("btnCamara");
+        const opcionesCamara = document.getElementById("opcionesCamara");
+        const listaCamaras = document.getElementById("listaCamaras");
+        const estadoModelo = document.getElementById("estadoModelo");
 
         const video = document.getElementById("video");
         const imagenAnalizada = document.getElementById("imagenAnalizada");
         const esperandoImagen = document.getElementById("esperandoImagen");
+        const enVivo = document.getElementById("enVivo");
 
-        const resultado = document.getElementById("resultado");
-        const tituloResultado = document.getElementById("tituloResultado");
+        const fichaVacia = document.getElementById("fichaVacia");
+        const fichaResultado = document.getElementById("fichaResultado");
+        const diagnostico = document.getElementById("diagnostico");
         const confianza = document.getElementById("confianza");
-        const barras = document.getElementById("barras");
+        const aviso = document.getElementById("aviso");
+        const distribucion = document.getElementById("distribucion");
+        const leyenda = document.getElementById("leyenda");
         const recomendacion = document.getElementById("recomendacion");
 
         let stream = null;
         let ejecutando = false;
 
+        // Clases del modelo
+        const clases = ["black_pod_rot", "healthy", "pod_borer"];
+
+        // Datos de cada clase: nombre, color y recomendacion
+        const info = {
+            "healthy": {
+                nombre: "Sana",
+                estilo: "sana",
+                color: "#2E7D4F",
+                recomendacion: "La mazorca se ve sana. Continúa con el manejo normal del cultivo y revisa el resto de la planta."
+            },
+            "black_pod_rot": {
+                nombre: "Pudrición negra",
+                estilo: "pudricion",
+                color: "#9F2B2B",
+                recomendacion: "Retira y entierra las mazorcas enfermas, y mejora el drenaje y la poda para bajar la humedad."
+            },
+            "pod_borer": {
+                nombre: "Barrenador de la mazorca",
+                estilo: "barrenador",
+                color: "#C46A12",
+                recomendacion: "Cosecha a tiempo, elimina las mazorcas dañadas y consulta a un técnico sobre el control del insecto."
+            }
+        };
+
+        // Si la confianza es menor a esto, se pide otra foto
+        const CONFIANZA_MINIMA = 60;
+
+        // Canvas donde se dibuja la foto o el frame para enviarlo a Flask
         const canvas = document.createElement("canvas");
         const contexto = canvas.getContext("2d");
 
-        // Recomendacion para cada clase
-        const recomendaciones = {
-            "healthy": "La mazorca se ve sana. Continuar con el manejo normal del cultivo.",
-            "black_pod_rot": "Retirar y enterrar las mazorcas enfermas, mejorar el drenaje y la poda para bajar la humedad.",
-            "pod_borer": "Cosechar a tiempo, eliminar mazorcas dañadas y consultar al técnico sobre control del insecto."
-        };
 
+        //Mandar la imagen a Flask y recibir el diagnostico
+        async function analizar(fuente, ancho, alto){
+            canvas.width = ancho;
+            canvas.height = alto;
+            contexto.drawImage(fuente, 0, 0, ancho, alto);
+            const imagen = canvas.toDataURL("image/jpeg", 0.8);
 
-        //Listar Webcams
-        async function cargarCamaras() {
-            const selecionAnterior = listaCamaras.value;
-            try{
-                const dispositivos = await navigator.mediaDevices.enumerateDevices();
-                const camaras = dispositivos.filter(d => d.kind === "videoinput");
-                listaCamaras.replaceChildren();
-                camaras.forEach((camara, indice) => {
-                    const opcion = document.createElement("option");
-                    opcion.value = camara.deviceId;
-                    opcion.textContent = camara.label || 'Webcam' + (indice + 1).toString();
-                    listaCamaras.appendChild(opcion);
-                });
-                if (camaras.length === 0){
-                    const opcion = document.createElement("option");
-                    opcion.value = "";
-                    opcion.textContent = "No se encontraron cámaras";
-                    listaCamaras.appendChild(opcion);
-                }
-                if (selecionAnterior){
-                    listaCamaras.value = selecionAnterior;
-                }
-            } catch (error){
-                console.log("Error al listar cámaras: ", error);
-            }
-        }
-
-
-        //Mandar la imagen a Flask
-        async function analizar(imagen){
             const respuesta = await fetch("/analizar", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify({imagen: imagen})
             });
             const datos = await respuesta.json();
-            mostrarResultado(datos);
+
+            // Lista de clases con su porcentaje, de mayor a menor
+            const lista = [];
+            for (const clase in datos.porcentajes){
+                lista.push({ clase: clase, porcentaje: datos.porcentajes[clase] });
+            }
+            lista.sort((a, b) => b.porcentaje - a.porcentaje);
+
+            mostrarResultado(lista);
         }
 
 
-        //Pintar el resultado en pantalla
-        function mostrarResultado(datos){
-            tituloResultado.textContent = datos.nombre;
-            confianza.textContent = "Confianza: " + datos.confianza + "%";
-            recomendacion.textContent = recomendaciones[datos.clase] || "";
+        //Pintar el resultado en la ficha
+        function mostrarResultado(lista){
+            const mejor = lista[0];
+            const datosMejor = info[mejor.clase];
 
-            if (datos.clase === "healthy"){
-                resultado.className = "resultado resultado-sana";
-            } else {
-                resultado.className = "resultado resultado-enferma";
+            fichaVacia.hidden = true;
+            fichaResultado.hidden = false;
+
+            diagnostico.textContent = datosMejor.nombre;
+            diagnostico.className = "diagnostico " + datosMejor.estilo;
+            confianza.textContent = mejor.porcentaje + "%";
+            recomendacion.textContent = datosMejor.recomendacion;
+            aviso.hidden = mejor.porcentaje >= CONFIANZA_MINIMA;
+
+            // Barra con la distribucion (se reutilizan los segmentos para que se animen)
+            if (distribucion.children.length === 0){
+                clases.forEach(clase => {
+                    const segmento = document.createElement("span");
+                    segmento.style.backgroundColor = info[clase].color;
+                    segmento.style.width = "0%";
+                    distribucion.appendChild(segmento);
+                });
             }
+            lista.forEach(item => {
+                const indice = clases.indexOf(item.clase);
+                distribucion.children[indice].style.width = item.porcentaje + "%";
+            });
 
-            // Una barra por cada clase
-            barras.replaceChildren();
-            for (const nombre in datos.porcentajes){
-                const texto = document.createElement("div");
-                texto.className = "barra-texto";
-                texto.textContent = nombre + ": " + datos.porcentajes[nombre] + "%";
+            // Leyenda de mayor a menor
+            leyenda.replaceChildren();
+            lista.forEach(item => {
+                const fila = document.createElement("li");
 
-                const barra = document.createElement("div");
-                barra.className = "barra";
-                const relleno = document.createElement("div");
-                relleno.className = "relleno";
-                relleno.style.width = datos.porcentajes[nombre] + "%";
-                barra.appendChild(relleno);
+                const punto = document.createElement("span");
+                punto.className = "punto";
+                punto.style.backgroundColor = info[item.clase].color;
 
-                barras.appendChild(texto);
-                barras.appendChild(barra);
-            }
+                const nombre = document.createElement("span");
+                nombre.textContent = info[item.clase].nombre;
+
+                const porcentaje = document.createElement("span");
+                porcentaje.className = "porcentaje";
+                porcentaje.textContent = item.porcentaje + "%";
+
+                fila.appendChild(punto);
+                fila.appendChild(nombre);
+                fila.appendChild(porcentaje);
+                leyenda.appendChild(fila);
+            });
         }
 
 
@@ -426,20 +796,18 @@
             detenerCamara();
 
             const lector = new FileReader();
-            lector.onload = async () => {
+            lector.onload = () => {
+                imagenAnalizada.onload = async () => {
+                    imagenAnalizada.hidden = false;
+                    esperandoImagen.hidden = true;
+                    try{
+                        await analizar(imagenAnalizada, imagenAnalizada.naturalWidth, imagenAnalizada.naturalHeight);
+                    } catch (error){
+                        estadoModelo.textContent = "No se pudo analizar la foto. Intenta con otra imagen.";
+                        console.log(error);
+                    }
+                };
                 imagenAnalizada.src = lector.result;
-                imagenAnalizada.hidden = false;
-                esperandoImagen.hidden = true;
-                tituloResultado.textContent = "Analizando...";
-                confianza.textContent = "";
-                barras.replaceChildren();
-                recomendacion.textContent = "";
-                try{
-                    await analizar(lector.result);
-                } catch (error){
-                    tituloResultado.textContent = "Error al analizar";
-                    console.log(error);
-                }
             };
             lector.readAsDataURL(input.files[0]);
             input.value = "";
@@ -449,101 +817,128 @@
         camaraCelular.addEventListener("change", () => cargarFoto(camaraCelular));
 
 
-        //Iniciar Webcam
+        //Listar camaras
+        async function cargarCamaras() {
+            const selecionAnterior = listaCamaras.value;
+            try{
+                const dispositivos = await navigator.mediaDevices.enumerateDevices();
+                const camaras = dispositivos.filter(d => d.kind === "videoinput");
+                listaCamaras.replaceChildren();
+
+                // Primera opcion: camara trasera (en el celular)
+                const opcionTrasera = document.createElement("option");
+                opcionTrasera.value = "";
+                opcionTrasera.textContent = "Trasera / predeterminada";
+                listaCamaras.appendChild(opcionTrasera);
+
+                camaras.forEach((camara, indice) => {
+                    const opcion = document.createElement("option");
+                    opcion.value = camara.deviceId;
+                    opcion.textContent = camara.label || "Cámara " + (indice + 1);
+                    listaCamaras.appendChild(opcion);
+                });
+                listaCamaras.value = selecionAnterior;
+            } catch (error){
+                console.log("Error al listar cámaras: ", error);
+            }
+        }
+
+
+        //Iniciar camara en vivo
         async function iniciarCamara(){
             detenerCamara();
             const camaraSeleccionada = listaCamaras.value;
             try{
                 const restricciones = {
-                    video: {
-                        width: {ideal: 640},
-                        height: {ideal: 480}
-                    },
+                    video: { width: {ideal: 640}, height: {ideal: 480} },
                     audio: false
                 };
                 if (camaraSeleccionada){
-                    restricciones.video.deviceId = {
-                        exact: camaraSeleccionada
-                    };
-                };
+                    restricciones.video.deviceId = { exact: camaraSeleccionada };
+                } else {
+                    restricciones.video.facingMode = "environment";
+                }
                 stream = await navigator.mediaDevices.getUserMedia(restricciones);
 
                 video.srcObject = stream;
-
                 await video.play();
 
                 ejecutando = true;
-
                 imagenAnalizada.hidden = true;
-                video.hidden = false;
                 esperandoImagen.hidden = true;
+                video.hidden = false;
+                enVivo.hidden = false;
+                opcionesCamara.hidden = false;
+                btnCamara.textContent = "Detener cámara";
+                btnCamara.setAttribute("aria-pressed", "true");
 
                 cargarCamaras();
-
-                enviarFrame();
+                analizarVideo();
 
             } catch (error){
-                if(stream){
-                    stream.getTracks().forEach(
-                        track => track.stop()
-                    );
-                    stream = null;
-                }
-                alert("No se pudo iniciar la cámara");
+                detenerCamara();
+                estadoModelo.textContent = "No se pudo abrir la cámara. Revisa que el navegador tenga permiso.";
                 console.log(error);
             }
         }
 
 
-        //Detener Webcam
+        //Detener camara
         function detenerCamara(){
             ejecutando = false;
             if(stream){
-                stream.getTracks().forEach(
-                    track => track.stop()
-                );
+                stream.getTracks().forEach(track => track.stop());
                 stream = null;
             }
             video.srcObject = null;
             video.hidden = true;
+            enVivo.hidden = true;
+            btnCamara.textContent = "Cámara en vivo";
+            btnCamara.setAttribute("aria-pressed", "false");
             if (imagenAnalizada.hidden){
                 esperandoImagen.hidden = false;
             }
         }
 
 
-        //Enviar frames de la webcam a Flask (en vivo)
-        async function enviarFrame(){
+        //Analizar la camara en vivo
+        async function analizarVideo(){
             if(!ejecutando){
                 return;
             }
-
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            contexto.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-            const imagen = canvas.toDataURL("image/jpeg", 0.7);
-
             try{
-                await analizar(imagen);
+                if (video.videoWidth > 0){
+                    await analizar(video, video.videoWidth, video.videoHeight);
+                }
             } catch (error){
                 console.log("Error en el análisis: ", error);
             } finally {
-                setTimeout(enviarFrame, 300);
+                setTimeout(analizarVideo, 300);
             }
         }
 
 
-        // Si la pagina se abre desde el celular (por IP, sin HTTPS) el navegador
-        // no deja usar la webcam en vivo, asi que se oculta y se usa "Tomar foto"
-        if (window.isSecureContext && navigator.mediaDevices){
-            btnActualizar.addEventListener("click", cargarCamaras);
-            btnIniciar.addEventListener("click", iniciarCamara);
-            btnDetener.addEventListener("click", detenerCamara);
-            cargarCamaras();
-        } else {
-            zonaWebcam.hidden = true;
-            notaCelular.hidden = false;
+        // Un solo boton para prender y apagar la camara
+        btnCamara.addEventListener("click", () => {
+            if (ejecutando){
+                detenerCamara();
+            } else {
+                iniciarCamara();
+            }
+        });
+
+        // Al cambiar de camara, reiniciar con la nueva
+        listaCamaras.addEventListener("change", () => {
+            if (ejecutando){
+                iniciarCamara();
+            }
+        });
+
+        // Desde el celular (por IP, sin HTTPS) el navegador no deja usar la camara en vivo,
+        // asi que se oculta ese boton y se usa "Tomar foto"
+        if (!window.isSecureContext || !navigator.mediaDevices){
+            btnCamara.hidden = true;
+            document.getElementById("btnSubir").style.gridColumn = "1 / -1";
         }
     </script>
 </body>

@@ -48,7 +48,7 @@ En el celular (misma red) abre:  http://192.168.x.x:5000
 Abre `http://localhost:5000`. Puedes:
 
 - **Subir foto** de una mazorca.
-- **Iniciar Webcam** para analizar en vivo.
+- **Cámara en vivo** para analizar con la webcam.
 
 ## Usar en el celular
 
@@ -56,7 +56,7 @@ Abre `http://localhost:5000`. Puedes:
 2. En el celular abre la dirección `http://192.168.x.x:5000` que mostró la consola.
 3. Toca **Tomar foto** → se abre la cámara → toma la foto y sale el diagnóstico.
 
-> En el celular la webcam en vivo no aparece porque el navegador solo la permite con HTTPS. Por eso se usa el botón **Tomar foto**.
+> En el celular el botón **Cámara en vivo** no aparece porque el navegador solo la permite con HTTPS. Por eso se usa **Tomar foto**.
 
 ### Si el celular no carga la página
 

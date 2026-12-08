@@ -40,10 +40,10 @@ def analizar():
     clase = resultados[0].names[probabilidades.top1]
     confianza = float(probabilidades.top1conf)
 
-    # Porcentaje de cada clase
+    # Porcentaje de cada clase (con el nombre original de la clase)
     porcentajes = {}
     for indice, nombre in resultados[0].names.items():
-        porcentajes[nombres.get(nombre, nombre)] = round(float(probabilidades.data[indice]) * 100, 1)
+        porcentajes[nombre] = round(float(probabilidades.data[indice]) * 100, 1)
 
     return jsonify({
         "clase": clase,
